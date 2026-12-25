@@ -148,33 +148,6 @@ if "event" in st.session_state:
 
     st.divider()
 
-    st.header("💬 EventEase Assistant")
-
-    question = st.text_input(
-        "Ask something about your event"
-    )
-
-    if st.button("Ask Assistant"):
-
-        q = question.lower()
-
-        if "budget" in q or "cost" in q:
-            st.write(
-                "Your current event budget is ₹",
-                event["budget"]
-            )
-
-        elif "task" in q or "work" in q:
-            st.write("Your event preparation tasks:")
-            for task in EVENT_TASKS[event["type"]]:
-                st.write("- ", task)
-
-        elif "participant" in q or "people" in q:
-            st.write(
-                "Your event has",
-                event["participants"],
-                "planned participants."
-            )
 
         elif "schedule" in q or "time" in q:
             for time, activity in schedule:
@@ -192,3 +165,68 @@ if "event" in st.session_state:
                 "I can currently help with budget, tasks, "
                 "participants, venue and schedule questions."
             )
+
+st.header("💬 EventEase AI Chat Assistant")
+
+if "chat_history" not in st.session_state:
+    st.session_state.chat_history = []
+
+for message in st.session_state.chat_history:
+    with st.chat_message(message["role"]):
+        st.write(message["content"])
+
+question = st.chat_input("Ask EventEase AI anything...")
+
+if question:
+    st.session_state.chat_history.append({
+        "role": "user",
+        "content": question
+    })
+
+    q = question.lower()
+
+    if "budget" in q or "cost" in q:
+        answer = (
+            f"Your event budget is ₹{event['budget']:,}. "
+            "Review venue, food and other expenses."
+        )
+
+    elif "task" in q or "work" in q:
+        answer = "Your event preparation tasks:\n" + "\n".join(
+            "- " + task for task in EVENT_TASKS[event["type"]]
+        )
+
+    elif "participant" in q or "people" in q:
+        answer = (
+            f"You have {event['participants']} planned participants."
+        )
+
+    elif "schedule" in q or "time" in q:
+        answer = "\n".join(
+            f"{time} - {activity}"
+            for time, activity in schedule
+        )
+
+    elif "venue" in q or "location" in q:
+        answer = (
+            f"Choose a venue suitable for "
+            f"{event['participants']} participants."
+        )
+
+    else:
+        answer = (
+            "I can help with your event budget, "
+            "tasks, participants, venue and schedule."
+        )
+
+    st.session_state.chat_history.append({
+        "role": "assistant",
+        "content": answer
+    })
+
+    st.rerun()
+
+if st.button("Clear Chat"):
+    st.session_state.chat_history = []
+    st.rerun()
+
